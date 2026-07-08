@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل دانشگاه | ثبت مدرک در بلاک‌چین</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --secondary: #8b5cf6;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-dark: #0a0a1a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --radius-sm: 12px;
+            --radius: 20px;
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Tahoma, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            direction: rtl;
+            min-height: 100vh;
+            line-height: 1.8;
+        }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .particle { position: absolute; border-radius: 50%; animation: float 8s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.2; } 50% { transform: translateY(-80px) scale(1.5); opacity: 0.1; } }
+        .header { position: sticky; top: 0; z-index: 100; background: rgba(15,15,30,0.9); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.1); padding: 15px 0; }
+        .header-content { max-width: 1400px; margin: 0 auto; padding: 0 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+        .logo { display: flex; align-items: center; gap: 15px; }
+        .logo-icon { font-size: 2.5em; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .logo h1 { font-size: 1.5em; font-weight: 800; background: linear-gradient(135deg, var(--primary-light), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo p { font-size: 0.85em; color: var(--text-muted); }
+        .nav { display: flex; gap: 10px; align-items: center; }
+        .nav-link { padding: 12px 24px; border-radius: 50px; text-decoration: none; color: var(--text-secondary); font-weight: 500; transition: all 0.3s; border: 1px solid transparent; font-family: inherit; font-size: 0.95em; cursor: pointer; background: none; }
+        .nav-link:hover, .nav-link.active { color: white; background: rgba(99,102,241,0.15); border-color: var(--primary); }
+        .nav-link.logout-btn { color: #fca5a5; border-color: rgba(239,68,68,0.3); }
+        .nav-link.logout-btn:hover { background: rgba(239,68,68,0.15); color: #fecaca; }
+        .user-info { color: var(--text-secondary); font-size: 0.9em; padding: 8px 15px; background: rgba(255,255,255,0.05); border-radius: 50px; }
+        .main-content { max-width: 1400px; margin: 40px auto; padding: 0 30px; position: relative; z-index: 1; }
+        .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        @media (max-width: 1024px) { .grid-layout { grid-template-columns: 1fr; } }
+        .card { background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius); padding: 35px; box-shadow: var(--shadow-lg); }
+        .card-header { margin-bottom: 30px; }
+        .card-header h2 { font-size: 1.8em; font-weight: 700; background: linear-gradient(135deg, var(--primary-light), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-header p { color: var(--text-muted); font-size: 0.95em; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } }
+        .form-group { margin-bottom: 22px; position: relative; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9em; color: var(--text-secondary); text-transform: uppercase; }
+        .form-group input, .form-group select { width: 100%; padding: 14px 45px 14px 18px; background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 1em; font-family: inherit; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+        .form-group select { appearance: none; cursor: pointer; }
+        .form-group select option { background: #1a1a2e; color: white; }
+        .input-icon { position: absolute; right: 15px; bottom: 14px; font-size: 1.2em; pointer-events: none; }
+        .auto-badge { position: absolute; left: 15px; bottom: 14px; font-size: 0.7em; background: rgba(99,102,241,0.2); color: var(--primary-light); padding: 2px 8px; border-radius: 10px; }
+        .btn-primary, .btn-secondary { width: 100%; padding: 16px; border: none; border-radius: var(--radius-sm); font-size: 1.1em; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(99,102,241,0.5); }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: var(--text-primary); border: 1px solid rgba(255,255,255,0.1); margin-top: 15px; }
+        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+        .blockchain-loader { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+        .cube { width: 20px; height: 20px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 4px; animation: cubeDance 1.5s infinite; }
+        .cube:nth-child(2) { animation-delay: 0.2s; }
+        .cube:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes cubeDance { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-30px) rotate(180deg); } }
+        .qr-container { text-align: center; padding: 30px; }
+        .qr-wrapper { display: inline-block; padding: 20px; background: white; border-radius: var(--radius); box-shadow: var(--shadow-lg); margin-bottom: 20px; }
+        .qr-wrapper img { width: 220px; height: 220px; }
+        .tx-hash { display: block; padding: 12px; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); color: var(--accent); font-size: 0.85em; word-break: break-all; margin: 10px 0; }
+        .cert-details { margin-top: 20px; }
+        .detail-item { display: flex; justify-content: space-between; padding: 12px 15px; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 8px; }
+        .detail-label { color: var(--text-muted); font-size: 0.9em; }
+        .detail-value { color: var(--text-primary); font-weight: 500; }
+        .certificates-grid { display: grid; gap: 15px; max-height: 600px; overflow-y: auto; }
+        .cert-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-sm); padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .cert-item:hover { background: rgba(255,255,255,0.06); border-color: var(--primary); transform: translateX(-5px); }
+        .cert-item-info h4 { font-size: 1.1em; margin-bottom: 5px; }
+        .cert-item-info p { color: var(--text-muted); font-size: 0.9em; }
+        .cert-badge { background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(6,182,212,0.2)); border: 1px solid rgba(16,185,129,0.5); color: var(--success); padding: 8px 20px; border-radius: 50px; font-size: 0.9em; font-weight: 600; white-space: nowrap; }
+        .footer { text-align: center; padding: 20px; margin-top: 60px; border-top: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); font-size: 0.9em; }
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .error-msg { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; padding: 12px 20px; border-radius: 10px; margin-bottom: 20px; text-align: center; display: none; }
+        .success-msg { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; padding: 12px 20px; border-radius: 10px; margin-bottom: 20px; text-align: center; display: none; }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <div>
+                    <h1>سامانه ثبت مدرک</h1>
+                    <p>بلاک‌چین اتریوم | شبکه گاناش</p>
+                </div>
+            </div>
+            <nav class="nav">
+                <span class="user-info" id="userDisplay">👤 ادمین دانشگاه</span>
+                <a href="/admin-panel/" class="nav-link active">📝 ثبت مدرک</a>
+                <a href="/verify-page/" class="nav-link">🔍 استعلام مدرک</a>
+                <a href="#" onclick="doLogout()" class="nav-link logout-btn">🚪 خروج</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="grid-layout">
+            <div class="card fade-in">
+                <div class="card-header">
+                    <h2>📝 ثبت مدرک جدید</h2>
+                    <p>اطلاعات مدرک را وارد کرده و در بلاک‌چین ثبت کنید</p>
+                </div>
+
+                <div class="success-msg" id="successMsg"></div>
+                <div class="error-msg" id="errorMsg"></div>
+                
+                <form id="certificateForm" onsubmit="return handleSubmit(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>شماره مدرک (اختیاری - خودکار)</label>
+                            <input type="text" id="cert_id_input" placeholder="خودکار پر می‌شود">
+                            <span class="input-icon">📋</span>
+                            <span class="auto-badge">AUTO</span>
+                        </div>
+                        <div class="form-group">
+                            <label>نام دانشجو *</label>
+                            <input type="text" id="student_name_input" required placeholder="نام و نام خانوادگی">
+                            <span class="input-icon">👤</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>نوع مدرک *</label>
+                            <select id="degree_type_input" required>
+                                <option value="">انتخاب کنید...</option>
+                                <option value="کارشناسی">کارشناسی</option>
+                                <option value="کارشناسی ارشد">کارشناسی ارشد</option>
+                                <option value="دکتری">دکتری</option>
+                                <option value="دکتری تخصصی">دکتری تخصصی</option>
+                                <option value="فوق دیپلم">فوق دیپلم</option>
+                            </select>
+                            <span class="input-icon">🎯</span>
+                        </div>
+                        <div class="form-group">
+                            <label>تاریخ صدور *</label>
+                            <input type="date" id="issue_date_input" required>
+                            <span class="input-icon">📅</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>مؤسسه *</label>
+                        <input type="text" id="institution_input" required placeholder="مثال: دانشگاه تهران">
+                        <span class="input-icon">🏛️</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>لینک متادیتا (اختیاری)</label>
+                        <input type="url" id="metadata_uri_input" placeholder="https://example.com/metadata">
+                        <span class="input-icon">🔗</span>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        🚀 ثبت در بلاک‌چین
+                    </button>
+                </form>
+            </div>
+
+            <div class="card fade-in" id="resultCard" style="display:none;">
+                <div class="card-header">
+                    <h2>✅ مدرک ثبت شد!</h2>
+                    <p>مدرک با موفقیت در بلاک‌چین ذخیره شد</p>
+                </div>
+                <div class="qr-container">
+                    <div class="qr-wrapper">
+                        <img id="qrImage" src="" alt="QR Code">
+                    </div>
+                </div>
+                <div>
+                    <span style="color:var(--text-muted);font-weight:600;">هش تراکنش:</span>
+                    <code class="tx-hash" id="txHash"></code>
+                </div>
+                <div class="cert-details" id="certDetails"></div>
+                <button onclick="resetForm()" class="btn-secondary">📝 ثبت مدرک جدید</button>
+            </div>
+        </div>
+
+        <div class="card fade-in" style="margin-top:30px;">
+            <div class="card-header"><h2>📋 تاریخچه مدارک ثبت شده</h2></div>
+            <div id="certificatesList" class="certificates-grid">
+                <p style="text-align:center;color:#64748b;padding:40px;">در حال بارگذاری...</p>
+            </div>
+        </div>
+    </main>
+
+    <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+        <div style="text-align:center;">
+            <div class="blockchain-loader">
+                <div class="cube"></div><div class="cube"></div><div class="cube"></div>
+            </div>
+            <p style="color:white;font-size:1.2em;">در حال ثبت روی بلاک‌چین...</p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🔒 سیستم تأیید اصالت مدارک مبتنی بر بلاک‌چین | اتریوم</p>
+    </footer>
+
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('successMsg').style.display = 'none';
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            document.getElementById('resultCard').style.display = 'none';
+            
+            const formData = {
+                certificate_id: document.getElementById('cert_id_input').value.trim(),
+                student_name: document.getElementById('student_name_input').value.trim(),
+                degree_type: document.getElementById('degree_type_input').value,
+                issue_date: document.getElementById('issue_date_input').value,
+                institution: document.getElementById('institution_input').value.trim(),
+                metadata_uri: document.getElementById('metadata_uri_input').value.trim()
+            };
+
+            console.log('Sending data:', formData);
+
+            try {
+                const response = await fetch('/api/certificates/', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response:', data);
+
+                if (response.ok) {
+                    document.getElementById('qrImage').src = data.qr_code;
+                    document.getElementById('txHash').textContent = data.certificate.transaction_hash;
+                    
+                    document.getElementById('certDetails').innerHTML = `
+                        <div class="detail-item"><span class="detail-label">شماره مدرک</span><span class="detail-value">${data.certificate.certificate_id}</span></div>
+                        <div class="detail-item"><span class="detail-label">نام دانشجو</span><span class="detail-value">${data.certificate.student_name}</span></div>
+                        <div class="detail-item"><span class="detail-label">نوع مدرک</span><span class="detail-value">${data.certificate.degree_type}</span></div>
+                        <div class="detail-item"><span class="detail-label">تاریخ صدور</span><span class="detail-value">${data.certificate.issue_date}</span></div>
+                        <div class="detail-item"><span class="detail-label">مؤسسه</span><span class="detail-value">${data.certificate.institution}</span></div>
+                    `;
+                    
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    document.getElementById('resultCard').style.display = 'block';
+                    document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+                    
+                    loadCertificates();
+                } else {
+                    const msg = data.error || data.detail || JSON.stringify(data);
+                    document.getElementById('errorMsg').textContent = '❌ ' + msg;
+                    document.getElementById('errorMsg').style.display = 'block';
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                document.getElementById('errorMsg').textContent = '❌ خطا: ' + error.message;
+                document.getElementById('errorMsg').style.display = 'block';
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('cert_id_input').value = '';
+            document.getElementById('student_name_input').value = '';
+            document.getElementById('degree_type_input').value = '';
+            document.getElementById('issue_date_input').value = '';
+            document.getElementById('institution_input').value = '';
+            document.getElementById('metadata_uri_input').value = '';
+            document.getElementById('resultCard').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function loadCertificates() {
+            try {
+                const response = await fetch('/api/certificates/list/', { credentials: 'include' });
+                const data = await response.json();
+                const container = document.getElementById('certificatesList');
+                
+                if (data.certificates.length === 0) {
+                    container.innerHTML = '<p style="text-align:center;color:#64748b;padding:40px;">هنوز مدرکی ثبت نشده است</p>';
+                    return;
+                }
+                
+                container.innerHTML = data.certificates.map(cert => `
+                    <div class="cert-item">
+                        <div class="cert-item-info">
+                            <h4>${cert.student_name}</h4>
+                            <p>${cert.degree_type} | ${cert.institution}</p>
+                            <p style="font-size:0.8em;color:#64748b;">شماره: ${cert.certificate_id}</p>
+                        </div>
+                        <span class="cert-badge">✅ ثبت شده</span>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading list:', error);
+            }
+        }
+
+        function doLogout() {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/logout/';
+            const csrf = document.createElement('input');
+            csrf.type = 'hidden';
+            csrf.name = 'csrfmiddlewaretoken';
+            csrf.value = getCookie('csrftoken');
+            form.appendChild(csrf);
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // ذرات پس‌زمینه
+        (function() {
+            const container = document.getElementById('particles');
+            const colors = ['#6366f1', '#8b5cf6', '#06b6d4', '#10b981'];
+            for (let i = 0; i < 50; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.width = (Math.random() * 6 + 2) + 'px';
+                p.style.height = p.style.width;
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 8 + 's';
+                p.style.animationDuration = (Math.random() * 8 + 6) + 's';
+                container.appendChild(p);
+            }
+        })();
+
+        document.addEventListener('DOMContentLoaded', loadCertificates);
+    </script>
+</body>
+</html>

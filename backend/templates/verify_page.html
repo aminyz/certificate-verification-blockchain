@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استعلام مدرک | بلاک‌چین</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --secondary: #8b5cf6;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-dark: #0a0a1a;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --radius-sm: 12px;
+            --radius: 20px;
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Vazirmatn', 'Vazir', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            direction: rtl;
+            min-height: 100vh;
+            line-height: 1.8;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 8s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.2; }
+            50% { transform: translateY(-80px) rotate(180deg) scale(1.5); opacity: 0.1; }
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(15, 15, 30, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 0;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.5em;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .logo h1 {
+            font-size: 1.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo p { font-size: 0.85em; color: var(--text-muted); }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-link {
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: white;
+            background: rgba(99, 102, 241, 0.15);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius);
+            padding: 35px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            margin-bottom: 30px;
+        }
+
+        .card-header h2 {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-header p { color: var(--text-muted); font-size: 0.95em; }
+
+        .verify-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .tab-btn:hover { background: rgba(255, 255, 255, 0.1); }
+
+        .form-group {
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 45px 14px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 1em;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .form-group input::placeholder { color: var(--text-muted); }
+
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            bottom: 14px;
+            font-size: 1.2em;
+            pointer-events: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .loading-section {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .scanning-loader {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .scan-line {
+            width: 30%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            animation: scan 2s infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(400%); }
+        }
+
+        .result-success, .result-failed {
+            border-radius: var(--radius);
+            padding: 40px;
+            text-align: center;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .result-success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1));
+            border: 2px solid rgba(16, 185, 129, 0.5);
+        }
+
+        .result-failed {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(245, 158, 11, 0.1));
+            border: 2px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .result-icon {
+            font-size: 5em;
+            animation: bounceIn 0.6s;
+            margin-bottom: 20px;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .detail-label { color: var(--text-muted); font-size: 0.9em; }
+        .detail-value { color: var(--text-primary); font-weight: 500; }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 60px;
+            border-top: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            font-size: 0.9em;
+        }
+
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🔍</span>
+                <div>
+                    <h1>استعلام اصالت مدرک</h1>
+                    <p>بررسی مدارک تحصیلی در بلاک‌چین</p>
+                </div>
+            </div>
+            <nav class="nav">
+                <a href="/admin-panel/" class="nav-link">📝 ثبت مدرک</a>
+                <a href="/verify-page/" class="nav-link active">🔍 استعلام مدرک</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="card fade-in">
+            <div class="card-header">
+                <h2>📋 استعلام اصالت مدرک</h2>
+                <p>هش تراکنش یا شماره مدرک را وارد کنید</p>
+            </div>
+
+            <div class="verify-tabs">
+                <button class="tab-btn active" onclick="switchTab('tx')">🔑 هش تراکنش</button>
+                <button class="tab-btn" onclick="switchTab('cert')">📄 شماره مدرک</button>
+            </div>
+
+            <div id="txTab">
+                <form id="verifyByTx">
+                    <div class="form-group">
+                        <label>هش تراکنش</label>
+                        <input type="text" id="tx_hash" required placeholder="0x...">
+                        <span class="input-icon">🔑</span>
+                    </div>
+                    <button type="submit" class="btn-primary">🔍 بررسی اصالت</button>
+                </form>
+            </div>
+
+            <div id="certTab" style="display:none;">
+                <form id="verifyByCert">
+                    <div class="form-group">
+                        <label>شماره مدرک</label>
+                        <input type="text" id="cert_id" required placeholder="CERT-1402-001">
+                        <span class="input-icon">📄</span>
+                    </div>
+                    <button type="submit" class="btn-primary">🔍 بررسی اصالت</button>
+                </form>
+            </div>
+
+            <div id="loadingSection" class="loading-section" style="display:none;">
+                <div class="scanning-loader">
+                    <div class="scan-line"></div>
+                </div>
+                <p>در حال جستجو در بلاک‌چین...</p>
+            </div>
+
+            <div id="resultSection" style="display:none;"></div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>🔒 سیستم تأیید اصالت مدارک مبتنی بر بلاک‌چین | اتریوم</p>
+    </footer>
+
+    <script>
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const colors = ['#6366f1', '#8b5cf6', '#06b6d4', '#10b981'];
+
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 6 + 2;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.background = color;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (Math.random() * 8 + 6) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        let currentTab = 'tx';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('txTab').style.display = tab === 'tx' ? 'block' : 'none';
+            document.getElementById('certTab').style.display = tab === 'cert' ? 'block' : 'none';
+            document.querySelector(`.tab-btn:nth-child(${tab === 'tx' ? 1 : 2})`).classList.add('active');
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        document.getElementById('verifyByTx').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await verifyCertificate({ tx: document.getElementById('tx_hash').value });
+        });
+
+        document.getElementById('verifyByCert').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await verifyCertificate({ cert_id: document.getElementById('cert_id').value });
+        });
+
+        async function verifyCertificate(params) {
+            document.getElementById('loadingSection').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+
+            try {
+                let url = params.tx
+                    ? `/api/verify/?tx=${params.tx}`
+                    : `/api/verify/${params.cert_id}/`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                const result = document.getElementById('resultSection');
+
+                if (data.verified) {
+                    result.innerHTML = `
+                        <div class="result-success">
+                            <div class="result-icon">✅</div>
+                            <h2>مدرک معتبر است!</h2>
+                            <p style="margin:15px 0;">این مدرک در بلاک‌چین ثبت شده و معتبر می‌باشد</p>
+
+                            <div style="background:rgba(0,0,0,0.2);border-radius:12px;padding:20px;margin-top:20px;text-align:right;">
+                                <div class="detail-item">
+                                    <span class="detail-label">نام دانشجو</span>
+                                    <span class="detail-value">${data.blockchain_data.student_name}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">نوع مدرک</span>
+                                    <span class="detail-value">${data.blockchain_data.degree_type}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">تاریخ صدور</span>
+                                    <span class="detail-value">${data.blockchain_data.issue_date}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">مؤسسه</span>
+                                    <span class="detail-value">${data.blockchain_data.institution}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <div class="result-failed">
+                            <div class="result-icon">❌</div>
+                            <h2>مدرک نامعتبر است!</h2>
+                            <p style="margin:15px 0;">${data.message || 'این مدرک در بلاک‌چین یافت نشد'}</p>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('loadingSection').style.display = 'none';
+                result.style.display = 'block';
+                result.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                document.getElementById('loadingSection').style.display = 'none';
+                alert('خطا در استعلام. مطمئن شوید بک‌اند اجراست.\n' + error.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const tx = urlParams.get('tx');
+            if (tx) {
+                document.getElementById('tx_hash').value = tx;
+                document.getElementById('verifyByTx').requestSubmit();
+            }
+        });
+    </script>
+</body>
+</html>
